@@ -12,10 +12,15 @@ import re
 import sys
 from pathlib import Path
 
+KEYWORD = r"(?:pass(?:word|wd|phrase)?|pwd|secret|token|credential|authorization|(?:api|access|private|secret)[_-]?key|密碼|金鑰)"
 MASKS = [
-    (re.compile(r"(?i)((?:pass(?:word|wd)?|pwd|secret|token|api[_-]?key|密碼|金鑰)\s*(?:is|是|為|[:：=])?\s*)[^\s,，;；)）]{4,}"), r"\1***"),
-    (re.compile(r"\b(?:gh[pousr]_|github_pat_|sk-|xox[abpr]-|AKIA|AIza)[\w-]{8,}"), "***"),
-    (re.compile(r"(://[^/\s:@]+:)[^@\s/]+@"), r"\1***@"),
+    (re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)", re.S), "***"),
+    (re.compile(r"(://[^/\s:@]*:)[^@\s/]+@"), r"\1***@"),
+    (re.compile(r"(?i)\b(bearer|basic)\s+[\w.~+/=-]{8,}"), r"\1 ***"),
+    # A quoted value may hold spaces; an unquoted one ends at a space or punctuation.
+    (re.compile(rf"(?i)({KEYWORD}\w*[\"']?\s*(?:is|是|為|[:：=])?\s*)([\"'])(?:(?!\2).)+(?:\2|$)"), r"\1\2***\2"),
+    (re.compile(rf"(?i)({KEYWORD}\w*[\"']?\s*(?:is|是|為|[:：=])?\s*)(?!\*\*\*|bearer|basic)[^\s\"',，;；)）]{{4,}}"), r"\1***"),
+    (re.compile(r"\b(?:gh[pousr]_|github_pat_|glpat-|npm_|pypi-|hf_|sk-|xox[abpr]-|AKIA|AIza)[\w-]{8,}"), "***"),
     (re.compile(r"\beyJ[\w-]+\.[\w-]+\.[\w-]+"), "***"),
 ]
 

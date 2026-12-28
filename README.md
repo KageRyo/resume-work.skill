@@ -79,7 +79,7 @@ mkdir -p ~/.claude/skills
 ln -sn ~/.agents/skills/resume-work ~/.claude/skills/resume-work
 ```
 
-`ln -sn` stops if `~/.claude/skills/resume-work` already exists. In that case, check where it points before you replace it. On Windows, copy the folder instead of linking it. To update, run `git -C ~/.agents/skills/resume-work pull`. To stay on a release, run `git -C ~/.agents/skills/resume-work checkout v0.1.0`.
+`ln -sn` stops if `~/.claude/skills/resume-work` already exists. In that case, check where it points before you replace it. On Windows, copy the folder instead of linking it. To update, run `git -C ~/.agents/skills/resume-work pull`. To stay on a release, run `git -C ~/.agents/skills/resume-work checkout v0.1.1`.
 
 Where each agent looks, and how to call the skill:
 
