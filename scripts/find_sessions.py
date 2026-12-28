@@ -12,38 +12,32 @@ import re
 import sys
 from pathlib import Path
 
-# Secrets that can be recognized by their own shape.
-SHAPES = [
-    (re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)", re.S), "***"),
-    (re.compile(r"(://[^/\s:@]*:)[^@\s/]+@"), r"\1***@"),
-    (re.compile(r"(?i)\b(bearer|basic|digest)\s+\S.*", re.S), r"\1 ***"),
-    (re.compile(r"\b(?:gh[pousr]_|github_pat_|glpat-|npm_|pypi-|hf_|sk-|xox[abpr]-|AKIA|AIza|eyJ)[\w.-]{8,}"), "***"),
-    # Letters, digits and a symbol together look like a password.
-    (re.compile(r"(?<!\S)(?=[^\s/]*[A-Za-z])(?=[^\s/]*\d)(?=[^\s/]*[!@#$%^&*])[^\s/]{8,}"), "***"),
-]
-KEYWORD = re.compile(
-    r"pass(?:word|wd|phrase|code)|\bpass\s*[:=]|pwd|secret|token|credential|authorization"
-    r"|(?:api|access|private|ssh|encryption)[\s_-]?key|密[碼码]|金鑰|密钥|口令|憑證|凭证|權杖|驗證碼|验证码"
-    # People often paste a password right after a login name or an ssh command.
-    r"|帳號|账号|username|\bssh\s.{0,80}?(?:\*\*\*|\S+@\S+)",
+# A prompt that mentions any of these is not shown at all. Keeping the text around
+# the word would mean guessing which part is the secret.
+SENSITIVE = re.compile(
+    r"pass(?:word|wd|phrase|code)|pass[\"']?\s*(?:[:：=]|is\b|是|為)|pwd|secret|token|credential|authorization"
+    r"|(?:api|access|private|ssh|encryption)[\s_-]?key|username|\bssh\s|\bsshpass\b"
+    r"|密[碼码]|金鑰|密钥|口令|憑證|凭证|權杖|驗證碼|验证码|帳號|账号|帳密",
     re.I,
 )
+# Secrets that can be recognized by their own shape in the remaining prompts.
+SHAPES = [
+    (re.compile(r"-----BEGIN .*", re.S), "***"),
+    (re.compile(r"(://)[^\s/]*:.*@", re.S), r"\1***@"),
+    (re.compile(r"(?i)\b(bearer|basic|digest)\s+\S.*", re.S), r"\1 ***"),
+    (re.compile(r"\b(?:gh[pousr]_|github_pat_|glpat-|npm_|pypi-|hf_|sk-|xox[abpr]-|AKIA|AIza|eyJ)[\w.-]{8,}"), "***"),
+    # Letters, digits and a symbol together look like a password, unless it is a path, link or URL.
+    (re.compile(r"(?<!\S)(?!@?~?\.{0,2}/|\[|\S*://)(?=\S*[A-Za-z])(?=\S*\d)(?=\S*[!@#$%^&*+=?~|\\])\S{8,}"), "***"),
+]
 
 
 def mask(text):
     """Hide secrets. When in doubt, hide more: the output only has to identify a session."""
+    if SENSITIVE.search(text):
+        return "(not shown: mentions a password, token, key, account or ssh login)"
     for pattern, new in SHAPES:
         text = pattern.sub(new, text)
-    hit = KEYWORD.search(text)
-    if not hit:
-        return text
-    # Guessing where a value starts and ends goes wrong, so drop everything after the keyword.
-    before, after = text[: hit.start()], text[hit.end():]
-    before = re.sub(r"(?=[!-~]*[A-Za-z])(?=[!-~]*\d)[!-~]{4,}", "***", before)
-    before = re.sub(r"[!-~]{4,}(?=\s*(?:是|為|is)\s*(?:the |my |our )?$)", "***", before)  # "<value> 是密碼"
-    if re.search(r"[!-~]{4,}", after.replace("***", "")):
-        after = " *** (rest hidden)"
-    return before + hit.group(0) + after
+    return text
 
 
 def read_jsonl(path):

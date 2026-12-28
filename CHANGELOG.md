@@ -2,6 +2,13 @@
 
 Notable changes are listed here. This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.1.5] - 2026-12-28
+
+### Changed
+
+- `scripts/find_sessions.py` no longer shows a prompt that mentions a password, token, key, account or `ssh` login. Earlier versions kept the text around the word, and could show the secret in some phrasings.
+- Password-like text that contains a slash is now hidden too.
+
 ## [0.1.4] - 2026-12-28
 
 ### Fixed
