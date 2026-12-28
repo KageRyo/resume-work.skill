@@ -1,0 +1,4 @@
+interface:
+  display_name: "Resume Work"
+  short_description: "Continue unfinished agent sessions"
+  default_prompt: "Use $resume-work to find the last unfinished session in this folder, check what was really done, and continue."
