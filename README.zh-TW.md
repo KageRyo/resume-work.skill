@@ -38,7 +38,7 @@ Codex 用 `$resume-work`，Claude Code、Cursor 和 Copilot 用 `/resume-work`�
 
 ## 需要準備什麼
 
-搜尋腳本只需要 Python 3.9 以上。它讀的是 Claude Code 和 Codex 存在你電腦上的對話紀錄，不會連網。常見格式的密碼和 token 會遮起來，但難免有漏，所以輸出內容不要公開貼出去。
+搜尋腳本只需要 Python 3.9 以上。它讀的是 Claude Code 和 Codex 存在你電腦上的對話紀錄，不會連網。訊息裡只要提到密碼、token 或金鑰，後面的內容就整段隱藏。旁邊沒有這些字的密碼還是可能露出來，所以輸出內容不要公開貼出去。
 
 ## 安裝
 
@@ -79,7 +79,7 @@ mkdir -p ~/.claude/skills
 ln -sn ~/.agents/skills/resume-work ~/.claude/skills/resume-work
 ```
 
-如果 `~/.claude/skills/resume-work` 已經存在，`ln -sn` 會停下來不動。這時先看它指到哪裡，再決定要不要換掉。Windows 上改用複製，不用連結。要更新就執行 `git -C ~/.agents/skills/resume-work pull`；想固定在某個版本，執行 `git -C ~/.agents/skills/resume-work checkout v0.1.2`。
+如果 `~/.claude/skills/resume-work` 已經存在，`ln -sn` 會停下來不動。這時先看它指到哪裡，再決定要不要換掉。Windows 上改用複製，不用連結。要更新就執行 `git -C ~/.agents/skills/resume-work pull`；想固定在某個版本，執行 `git -C ~/.agents/skills/resume-work checkout v0.1.3`。
 
 各 agent 讀哪個資料夾、怎麼叫用：
 

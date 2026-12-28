@@ -2,6 +2,12 @@
 
 Notable changes are listed here. This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.1.3] - 2026-12-28
+
+### Changed
+
+- `scripts/find_sessions.py` no longer guesses where a secret ends. When a prompt mentions a password, token, key, account name or an `ssh` login, everything after that word is hidden. Text that looks like a password is hidden even without such a word.
+
 ## [0.1.2] - 2026-12-28
 
 ### Fixed

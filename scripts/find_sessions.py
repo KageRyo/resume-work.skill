@@ -12,31 +12,37 @@ import re
 import sys
 from pathlib import Path
 
-# A keyword, an optional English suffix such as "_PROD" or "s", then an optional separator.
-KEYWORD = (
-    r"(?:(?:pass(?:word|wd|phrase)?|pwd|secret|token|credential|(?:api|access|private|secret)[_-]?key)"
-    r"(?:s\b|[_-][A-Za-z0-9_-]+(?=[\"']?\s*[:：=]))?|密碼|金鑰)"
-    r"[\"']?\s*(?:is\b|是|為|[:：=]+)?\s*"
-)
-MASKS = [
+# Secrets that can be recognized by their own shape.
+SHAPES = [
     (re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)", re.S), "***"),
     (re.compile(r"(://[^/\s:@]*:)[^@\s/]+@"), r"\1***@"),
-    # Everything after an Authorization header up to the closing quote, whatever the scheme is.
-    (re.compile(r"(?i)(authorization[\"']?\s*[:=]\s*[\"']?)[^\"'\r\n]+"), r"\1***"),
-    (re.compile(r"(?i)\b(bearer|basic)\s+[\w.~+/=-]{8,}"), r"\1 ***"),
-    # A quoted value may hold spaces; an unquoted one ends at a space or punctuation
-    # and starts with an ASCII character, so that Chinese text about passwords stays readable.
-    (re.compile(rf"(?i)({KEYWORD})([\"'])(?:(?!\2).)+(?:\2|$)"), r"\1\2***\2"),
-    (re.compile(rf"(?i)({KEYWORD})(?!\*\*\*|(?:bearer|basic) \*\*\*)(?=[!-~])[^\s\"',，;；)）]{{4,}}"), r"\1***"),
-    (re.compile(r"\b(?:gh[pousr]_|github_pat_|glpat-|npm_|pypi-|hf_|sk-|xox[abpr]-|AKIA|AIza)[\w-]{8,}"), "***"),
-    (re.compile(r"\beyJ[\w-]+\.[\w-]+\.[\w-]+"), "***"),
+    (re.compile(r"(?i)\b(bearer|basic|digest)\s+\S.*", re.S), r"\1 ***"),
+    (re.compile(r"\b(?:gh[pousr]_|github_pat_|glpat-|npm_|pypi-|hf_|sk-|xox[abpr]-|AKIA|AIza|eyJ)[\w.-]{8,}"), "***"),
+    # Letters, digits and a symbol together look like a password.
+    (re.compile(r"(?<!\S)(?=[^\s/]*[A-Za-z])(?=[^\s/]*\d)(?=[^\s/]*[!@#$%^&*])[^\s/]{8,}"), "***"),
 ]
+KEYWORD = re.compile(
+    r"pass(?:word|wd|phrase|code)|\bpass\s*[:=]|pwd|secret|token|credential|authorization"
+    r"|(?:api|access|private|ssh|encryption)[\s_-]?key|密[碼码]|金鑰|密钥|口令|憑證|凭证|權杖|驗證碼|验证码"
+    # People often paste a password right after a login name or an ssh command.
+    r"|帳號|账号|username|\bssh\s+(?:-\S+\s+)*(?:\*\*\*|\S+@\S+)",
+    re.I,
+)
 
 
 def mask(text):
-    for pattern, new in MASKS:
+    """Hide secrets. When in doubt, hide more: the output only has to identify a session."""
+    for pattern, new in SHAPES:
         text = pattern.sub(new, text)
-    return text
+    hit = KEYWORD.search(text)
+    if not hit:
+        return text
+    # Guessing where a value starts and ends goes wrong, so drop everything after the keyword.
+    before, after = text[: hit.start()], text[hit.end():]
+    before = re.sub(r"(?=[!-~]*[A-Za-z])(?=[!-~]*\d)[!-~]{4,}", "***", before)
+    if re.search(r"[!-~]{4,}", after.replace("***", "")):
+        after = " *** (rest hidden)"
+    return before + hit.group(0) + after
 
 
 def read_jsonl(path):

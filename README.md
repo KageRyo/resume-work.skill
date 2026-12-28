@@ -38,7 +38,7 @@ Use `$resume-work` in Codex and `/resume-work` in Claude Code, Cursor and Copilo
 
 ## What you need
 
-The search script needs Python 3.9 or later and nothing else. It reads the history files that Claude Code and Codex keep on your computer and sends nothing over the network. It masks common password and token patterns, but it cannot catch every one, so do not post its output in public.
+The search script needs Python 3.9 or later and nothing else. It reads the history files that Claude Code and Codex keep on your computer and sends nothing over the network. When a prompt mentions a password, token or key, the rest of that prompt is hidden. A password with no such word next to it may still show, so do not post the output in public.
 
 ## Install
 
@@ -79,7 +79,7 @@ mkdir -p ~/.claude/skills
 ln -sn ~/.agents/skills/resume-work ~/.claude/skills/resume-work
 ```
 
-`ln -sn` stops if `~/.claude/skills/resume-work` already exists. In that case, check where it points before you replace it. On Windows, copy the folder instead of linking it. To update, run `git -C ~/.agents/skills/resume-work pull`. To stay on a release, run `git -C ~/.agents/skills/resume-work checkout v0.1.2`.
+`ln -sn` stops if `~/.claude/skills/resume-work` already exists. In that case, check where it points before you replace it. On Windows, copy the folder instead of linking it. To update, run `git -C ~/.agents/skills/resume-work pull`. To stay on a release, run `git -C ~/.agents/skills/resume-work checkout v0.1.3`.
 
 Where each agent looks, and how to call the skill:
 

@@ -16,7 +16,7 @@ If the user names a file, branch, PR or session, start there. Otherwise list rec
 python3 <skill-folder>/scripts/find_sessions.py --cwd . --days 7
 ```
 
-It reads local Claude Code and Codex history, sends nothing anywhere, and prints the time, tool, folder, session ID and the last few prompts. Common password and token patterns are masked, but treat the output as private.
+It reads local Claude Code and Codex history, sends nothing anywhere, and prints the time, tool, folder, session ID and the last few prompts. Text after words such as "password" or "token" is hidden, but treat the output as private.
 
 Pick the session that matches the user's hint, folder and time. If two fit equally well, ask which one, and show both in one line each.
 
