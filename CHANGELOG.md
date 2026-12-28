@@ -2,6 +2,12 @@
 
 Notable changes are listed here. This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.1.4] - 2026-12-28
+
+### Fixed
+
+- `scripts/find_sessions.py` missed a password after an `ssh` command with options, such as `ssh -p 22 user@host`, and a plain-word password written before the keyword, as in `<value> 是密碼`.
+
 ## [0.1.3] - 2026-12-28
 
 ### Changed

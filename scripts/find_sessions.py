@@ -25,7 +25,7 @@ KEYWORD = re.compile(
     r"pass(?:word|wd|phrase|code)|\bpass\s*[:=]|pwd|secret|token|credential|authorization"
     r"|(?:api|access|private|ssh|encryption)[\s_-]?key|密[碼码]|金鑰|密钥|口令|憑證|凭证|權杖|驗證碼|验证码"
     # People often paste a password right after a login name or an ssh command.
-    r"|帳號|账号|username|\bssh\s+(?:-\S+\s+)*(?:\*\*\*|\S+@\S+)",
+    r"|帳號|账号|username|\bssh\s.{0,80}?(?:\*\*\*|\S+@\S+)",
     re.I,
 )
 
@@ -40,6 +40,7 @@ def mask(text):
     # Guessing where a value starts and ends goes wrong, so drop everything after the keyword.
     before, after = text[: hit.start()], text[hit.end():]
     before = re.sub(r"(?=[!-~]*[A-Za-z])(?=[!-~]*\d)[!-~]{4,}", "***", before)
+    before = re.sub(r"[!-~]{4,}(?=\s*(?:是|為|is)\s*(?:the |my |our )?$)", "***", before)  # "<value> 是密碼"
     if re.search(r"[!-~]{4,}", after.replace("***", "")):
         after = " *** (rest hidden)"
     return before + hit.group(0) + after
